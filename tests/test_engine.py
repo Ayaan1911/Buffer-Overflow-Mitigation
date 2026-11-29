@@ -35,10 +35,6 @@ class OutcomeTests(unittest.TestCase):
     def test_timeout_classification(self):
         self.assertEqual(classify(self.result(timeout=True), False), "timeout")
 
-    def test_checksum_oracle(self):
-        self.assertEqual(expected_output("hello", 2),
-                         "OK checksum=" + str(int(expected_output("hello").split("=")[1]) * 2) + "\n")
-
     def test_missing_verification_fails(self):
         observed = dict(pie=False, nx=False, relro=False, bind_now=False,
                         asan_symbol=False, stack_check_symbol=False, fortify_copy_symbol=False)

@@ -218,7 +218,7 @@ def build(cc):
             except (OSError, subprocess.TimeoutExpired, RuntimeError) as exc:
                 entry.update(status="unsupported", reason=str(exc))
             entries.append(entry)
-    manifest = {"environment": environment, "entries": entries}
+    manifest = {"environment": environment["environment"], "tool_check": environment["tools"], "entries": entries}
     dump(directory / "manifest.json", manifest)
     return manifest
 
