@@ -1,5 +1,14 @@
 # Implementation status
 
+## Classroom demo
+
+- Offline browser memory visualization with stepping and input presets.
+- Simulated bounds checks, canary checks, FORTIFY and ASan coverage examples.
+- Defense-layer explanations and a six-scene teacher walkthrough.
+- Schema-checked import of actual runner results with provenance and validation status.
+- No installation needed for the presentation; see [demo guide](demo-guide.md).
+- Browser simulation and imported recorded measurements are labelled separately.
+
 ## Implemented; verify against the latest Actions run
 
 - Stack, heap, and intra-object C cases, plus corrected variants.

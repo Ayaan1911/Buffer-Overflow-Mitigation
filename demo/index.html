@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Buffer Lab · Buffer Overflow Mitigation Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="model.js"></script>
+  <script defer src="evidence.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#lab"><span class="brand-icon">[b]</span> BUFFER<span class="muted">LAB</span></a><span class="course">CYE551 / MSRIT</span><span class="mode">OFFLINE TEACHING DEMO</span><button id="fullscreen" class="subtle">Full screen</button></header>
+  <div class="shell">
+    <nav class="sidebar" aria-label="Demo sections">
+      <p class="eyebrow">THE DEMONSTRATION</p>
+      <a href="#lab" data-page="lab">Memory lab</a>
+      <a href="#defenses" data-page="defenses">Defense layers</a>
+      <a href="#evidence" data-page="evidence">Experiment evidence</a>
+      <a href="#present" data-page="present">Teacher walkthrough</a>
+      <div class="sidebar-note"><span class="eyebrow">ONE QUESTION</span><p>What happens when the input is larger than the buffer?</p><span class="muted">Explore the bug. Compare the defenses. Fix the cause.</span></div>
+      <p class="credits">Mohammad Ayaan<br>Shivam Bhardwaj<br>Omkar Sharma</p>
+    </nav>
+    <main>
+      <section id="lab" class="page">
+        <div class="page-heading"><div><p class="eyebrow accent">MEMORY / LIVE VISUALIZATION</p><h1>One copy.<br><span class="muted">Beyond the boundary.</span></h1><p>Watch an unchecked write leave its buffer, then see where a defense acts.</p></div><span class="badge">Illustrative simulation</span></div>
+        <div class="lab-grid">
+          <div class="panel controls"><div class="panel-heading"><h2>Configure the experiment</h2><span class="mono">32 BYTES</span></div>
+            <label for="scenario">Memory example</label><select id="scenario"><option value="stack">Stack buffer</option><option value="heap">Heap buffer</option><option value="intra">Adjacent struct data</option></select>
+            <label for="profile">Defense</label><select id="profile"></select><p id="profile-description" class="helper"></p>
+            <label for="payload">Input <span id="input-count" class="mono"></span></label><textarea id="payload" rows="3" maxlength="96" spellcheck="false">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</textarea>
+            <p class="helper">Printable ASCII only. The copy also writes one terminating NUL byte.</p>
+            <div class="presets" aria-label="Input presets"><button data-size="5">Normal</button><button data-size="31">31 bytes</button><button data-size="40">40 bytes</button><button data-size="64">64 bytes</button></div>
+            <p id="input-error" class="error" role="alert"></p>
+            <div class="actions"><button id="run" class="primary">Run copy</button><button id="step">Step byte</button><button id="reset" class="subtle">Reset</button></div>
+          </div>
+          <div class="panel memory-panel"><div class="panel-heading"><h2>Memory inspector</h2><span id="step-count" class="mono"></span></div><p id="layout-caption" class="helper"></p><div id="memory" aria-label="Illustrated memory bytes"></div><div class="legend"><span><i class="buffer-key"></i> Buffer</span><span><i class="write-key"></i> Copied byte</span><span><i class="overflow-key"></i> Overflow</span></div><div id="outcome" class="outcome" role="status" aria-live="polite"><p class="eyebrow" id="outcome-status"></p><h3 id="outcome-title"></h3><p id="outcome-detail"></p></div></div>
+        </div>
+        <div class="lower-grid"><div class="panel"><div class="panel-heading"><h2>The relevant C code</h2><span id="code-label" class="mono"></span></div><pre id="source-code"></pre><p class="helper">Simplified excerpt. Runnable C examples remain in the repository’s cases folder.</p></div><div class="panel takeaway"><p class="eyebrow accent">WHAT TO NOTICE</p><h2>A defense acts at a specific stage.</h2><p>Bounds validation rejects the input. A canary detects selected corruption later. NX prevents execution from non-executable pages; it does not stop the write.</p><p class="helper">The diagram uses a deliberately simplified layout. Real layout and undefined behavior depend on the compiler, ABI and enabled protections.</p></div></div>
+      </section>
+      <section id="defenses" class="page" hidden><p class="eyebrow accent">DEFENSE IN DEPTH</p><h1>Different layers.<br><span class="muted">Different jobs.</span></h1><p class="intro">The PPT’s design spans writing code, building binaries, testing and runtime protection. Select a layer to explain its role.</p><div class="stage-filter" aria-label="Filter defense layers"><button data-stage="all" class="selected">All layers</button><button data-stage="write">Write</button><button data-stage="build">Build</button><button data-stage="test">Test</button><button data-stage="run">Run</button></div><div id="defense-cards" class="card-grid"></div><div class="panel callout"><h2>Research context</h2><p>StackGuard, ASLR research, CFI, SoftBound, AddressSanitizer and “Eternal War in Memory” motivate the comparison. Their published overhead figures are historical study results, not measurements from this demo.</p><p class="helper">CFI and hardware shadow stacks remain optional platform-dependent experiments. SoftBound is discussed in the survey; it is not implemented here.</p></div></section>
+      <section id="evidence" class="page" hidden><p class="eyebrow accent">ACTUAL RUNS / OPTIONAL IMPORT</p><h1>Show the evidence.<br><span class="muted">Keep the claims precise.</span></h1><p class="intro">Load a results.json file produced by the repository’s Linux runner or downloaded from GitHub Actions. Files stay in this browser tab.</p><div class="panel"><label for="results-file">Load experiment results (JSON, up to 10 MB)</label><input id="results-file" type="file" accept=".json,application/json"><p id="import-status" role="status">No measured results loaded. The memory lab is a simulation.</p><button id="clear-evidence" class="subtle" hidden>Clear imported results</button></div><div id="evidence-content" hidden><div class="panel evidence-meta"><h2>Run provenance</h2><pre id="provenance"></pre><p id="validation-status"></p></div><div class="panel"><div class="panel-heading"><h2>Recorded trials</h2><label for="evidence-filter">Profile <select id="evidence-filter"></select></label></div><p class="helper">Each row is one observation. A crash alone is not proof that an attack was prevented.</p><div class="table-wrap"><table><thead><tr><th>Case</th><th>Variant</th><th>Profile</th><th>Input</th><th>Trial</th><th>Outcome</th><th>Exit</th></tr></thead><tbody id="trial-rows"></tbody></table></div><p id="trial-summary" class="helper"></p></div><div class="panel"><h2>Measured benign-workload cost</h2><p class="helper">Runtime includes process launch. Compare the same case and variant; sanitizer builds are diagnostic. Negative overhead can reflect timing noise.</p><div class="table-wrap"><table><thead><tr><th>Case / variant</th><th>Profile</th><th>Median ms</th><th>MAD ms</th><th>Overhead %</th><th>Peak RSS KiB</th></tr></thead><tbody id="benchmark-rows"></tbody></table></div></div></div><div class="panel callout"><h2>How to obtain real results</h2><pre>python3 -m bomlab evaluate --cc gcc</pre><p>Run inside a suitable isolated Linux environment, or download a completed mitigation-evidence artifact from the repository’s Actions tab. Import its results.json here.</p><a href="https://github.com/Ayaan1911/Buffer-Overflow-Mitigation/actions" target="_blank" rel="noopener noreferrer">Open repository Actions</a></div></section>
+      <section id="present" class="page" hidden><p class="eyebrow accent">PRESENTATION / ABOUT FIVE MINUTES</p><h1>Your teacher walkthrough.</h1><p class="intro">Use these six scenes to explain the complete idea. Each memory scene opens a prepared example.</p><div id="walkthrough" class="walkthrough"></div><div class="panel callout"><h2>The project in one sentence</h2><p>“We demonstrate buffer overflows, compare the coverage of existing defenses, and show why fixing the bounds check and combining complementary layers matter.”</p><h3>When asked about performance</h3><p>Use the imported measurements if available. Without a measured run, say that this is a conceptual demonstration and that runtime and memory overhead remain unmeasured in this presentation.</p></div></section>
+      <footer>BUFFER OVERFLOW MITIGATION <span>Educational demo · No native code runs in this page</span></footer>
+    </main>
+  </div>
+</body>
+</html>

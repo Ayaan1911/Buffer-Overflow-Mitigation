@@ -1,5 +1,19 @@
 # Buffer Overflow Mitigation Lab
 
+## Start here: teacher demo
+
+For the classroom presentation, open **demo/index.html** in your browser, or
+double-click **demo/Open-Demo.cmd** on Windows. Download/extract the repository
+on D: and keep the demo files together. No installation or server is required.
+
+The offline demo includes a byte-by-byte memory visualization, defense selection,
+normal/boundary/oversized inputs, a six-scene teacher walkthrough, and a viewer
+for actual runner results.json files. The visualization is explicitly simulated;
+measured outcomes and costs are shown only from imported experiment files.
+
+See [teacher demo guide](docs/demo-guide.md). The Linux experiment engine below
+is separate and optional for this conceptual demonstration.
+
 Reproducible experiments comparing selected C buffer-overflow defenses on Linux x86-64. Built for the CYE551 Phase-II implementation following the revised Phase-I design.
 
 The project integrates existing defenses and measures their behavior. It does not introduce a new memory-safety mechanism or claim universal exploit prevention.
