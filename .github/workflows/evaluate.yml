@@ -1,0 +1,39 @@
+name: Evaluate mitigation lab
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: mitigation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify toolchain and environment
+        run: python3 -m bomlab doctor --cc ${{ matrix.cc }}
+      - name: Test controller and outcome oracles
+        run: python3 -m unittest discover -s tests -v
+      - name: Compile and evaluate actual binaries
+        run: python3 -m bomlab evaluate --cc ${{ matrix.cc }}
+      - name: Upload reports and evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mitigation-evidence-${{ matrix.cc }}
+          path: |
+            results/${{ matrix.cc }}/
+            build/${{ matrix.cc }}/manifest.json
+          if-no-files-found: warn
+          retention-days: 14
