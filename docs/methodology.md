@@ -21,7 +21,7 @@ Undefined behavior in vulnerable variants is intentional. It can differ with opt
 
 ## Profiles
 
-The same O2 optimization and source are used throughout. See bomlab/profiles.py and the manifest for exact ordered flags. Options explicitly disable several distribution defaults in the experimental baseline. Individual profiles change one named mechanism; combined hardening enables stack protector, FORTIFY=3, PIE, non-executable stack, and full RELRO.
+The same O2 optimization and source are used throughout. See bomlab/profiles.py and the manifest for exact ordered flags. Options explicitly disable several distribution defaults in the experimental baseline, including lazy binding as an explicit control. Ubuntu GCC was observed to enable immediate binding for PIE without this reset; individual-profile isolation is verified rather than inferred. Individual profiles change one named mechanism; combined hardening enables stack protector, FORTIFY=3, PIE, non-executable stack, and full RELRO.
 
 ASLR remains an observed operating-system setting, not a compiler flag. PIE permits randomization of the main executable when the OS enables it. There is no system-wide toggle and no ASLR-off attack comparison in this release.
 

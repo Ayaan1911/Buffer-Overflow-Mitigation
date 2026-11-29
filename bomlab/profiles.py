@@ -3,7 +3,7 @@ COMMON = [
     "-std=c11", "-O2", "-g", "-Wall", "-Wextra", "-Werror=cpp", "-fno-omit-frame-pointer",
     "-fno-stack-protector", "-U_FORTIFY_SOURCE", "-D_FORTIFY_SOURCE=0",
     "-fno-pie", "-no-pie", "-fcf-protection=none",
-    "-Wl,-z,norelro", "-Wl,-z,execstack",
+    "-Wl,-z,norelro", "-Wl,-z,lazy", "-Wl,-z,execstack",
 ]
 PROFILES = {
     "baseline": [],

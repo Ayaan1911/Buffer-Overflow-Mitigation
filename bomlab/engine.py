@@ -1,6 +1,7 @@
 """Linux-only experiment engine. No shell commands or global sysctl changes."""
 from __future__ import annotations
 import csv
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -66,6 +67,13 @@ def metadata(cc):
     }
     return {
         "schema_version": 1, "compiler": cc,
+        "recorded_utc": datetime.now(timezone.utc).isoformat(),
+        "logical_cpus": os.cpu_count(),
+        "cpu_model": next((line.split(":", 1)[1].strip() for line in
+                           (read_text("/proc/cpuinfo") or "").splitlines()
+                           if line.startswith("model name")), None),
+        "memory_total": next((line for line in (read_text("/proc/meminfo") or "").splitlines()
+                              if line.startswith("MemTotal:")), None),
         "compiler_version": command_text([cc, "--version"]),
         "python": platform.python_version(), "platform": platform.platform(),
         "machine": platform.machine(), "libc": platform.libc_ver(),
@@ -391,6 +399,10 @@ def evaluate(cc, repeats=7, iterations=200000, trials=3, seed=42):
     directory = ROOT / "results" / cc
     directory.mkdir(parents=True, exist_ok=True)
     dump(directory / "manifest.json", manifest)
+    # Overwrite a previous report before any new behavioral execution.
+    (directory / "report.html").write_text("<!doctype html><title>Evaluation pending</title>"
+                                         "<p>Evaluation in progress; results are not validated.</p>", encoding="utf-8")
+    dump(directory / "results.json", {"status": "running", "environment": manifest["environment"]})
     rows = security_tests(manifest, trials)
     errors = validation_errors(manifest, rows)
     result = {
@@ -399,8 +411,15 @@ def evaluate(cc, repeats=7, iterations=200000, trials=3, seed=42):
         "address_observations": address_observations(manifest),
         "benchmarks": {"rows": []}, "validation_errors": errors,
     }
+    result["status"] = "validating"
+    result["inputs"] = {"valid": VALID_INPUTS, "oversized": BAD_INPUTS}
+    dump(directory / "results.json", result)
     if not errors:
-        result["benchmarks"] = benchmarks(manifest, repeats, iterations, seed)
+        try:
+            result["benchmarks"] = benchmarks(manifest, repeats, iterations, seed)
+        except (RuntimeError, OSError) as exc:
+            errors.append("Benchmark failed: " + str(exc))
+    result["status"] = "failed" if errors else "complete"
     dump(directory / "results.json", result)
     with (directory / "security.csv").open("w", newline="", encoding="utf-8") as handle:
         fields = ["case", "variant", "profile", "input", "trial", "classification", "returncode"]

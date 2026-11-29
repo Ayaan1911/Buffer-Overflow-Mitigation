@@ -73,5 +73,29 @@ class ReportTests(unittest.TestCase):
         self.assertIn("CHECKS FAILED", output)
 
 
+@unittest.skipUnless(sys.platform.startswith("linux"), "Linux execution engine")
+class PipelineFailureTests(unittest.TestCase):
+    def test_benchmark_failure_replaces_previous_success_report(self):
+        from bomlab import engine
+        manifest = {"environment": {"compiler": "gcc", "git_commit": "current"}, "entries": []}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            results = root / "results" / "gcc"
+            results.mkdir(parents=True)
+            (results / "report.html").write_text("OLD CHECKS PASSED")
+            with patch.object(engine, "ROOT", root), \
+                 patch.object(engine, "build", return_value=manifest), \
+                 patch.object(engine, "security_tests", return_value=[]), \
+                 patch.object(engine, "validation_errors", return_value=[]), \
+                 patch.object(engine, "address_observations", return_value=[]), \
+                 patch.object(engine, "benchmarks", side_effect=RuntimeError("injected failure")):
+                result = engine.evaluate("gcc")
+            self.assertEqual(result["status"], "failed")
+            self.assertIn("Benchmark failed: injected failure", result["validation_errors"])
+            report = (results / "report.html").read_text()
+            self.assertIn("CHECKS FAILED", report)
+            self.assertNotIn("OLD CHECKS PASSED", report)
+
+
 if __name__ == "__main__":
     unittest.main()
