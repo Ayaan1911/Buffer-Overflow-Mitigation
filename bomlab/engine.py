@@ -237,7 +237,7 @@ def expected_output(text, iterations=1):
     value = 2166136261
     for byte in data:
         value = ((value ^ byte) * 16777619) & 0xffffffff
-    return f"OK checksum={value * iterations}\n"
+    return f"OK checksum={value * iterations} operations={iterations}\n"
 
 
 def classify(result, valid, expected=None):

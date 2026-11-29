@@ -57,7 +57,7 @@ Default: 7 benchmark repetitions, 200,000 operations per process, 3 oversized-in
 
     python3 -m bomlab evaluate --cc gcc --repeats 9 --iterations 1000000 --trials 5 --seed 42
 
-Runtime is end-to-end wall time including process launch and GNU time; it is not isolated instruction cost. RSS is the maximum reported peak across repetitions, not the amount allocated by one buffer. Zero/unavailable RSS measurements remain unavailable. Shared CI machines produce noisy performance data: use a quiet VM for final academic measurements. Do not copy literature overhead figures as this project's results.
+Each internal operation updates a volatile counter to prevent loop-invariant call hoisting, and the runner verifies the final count and checksum. Runtime is end-to-end wall time including process launch and GNU time; it is not isolated instruction cost. RSS is the maximum reported peak across repetitions, not the amount allocated by one buffer. Zero/unavailable RSS measurements remain unavailable. Shared CI machines produce noisy performance data: use a quiet VM for final academic measurements. Do not copy literature overhead figures as this project's results.
 
 See [methodology](docs/methodology.md) for attribution, limitations, and evaluation rules.
 

@@ -39,7 +39,7 @@ Behavioral trials have a two-second wall-time limit. Valid inputs run once per b
 
 ## Performance
 
-Only benign inputs are benchmarked. Every executable performs the same number of internal operations and must produce the exact expected checksum. Each binary gets one warm-up. The controller shuffles measured runs with a recorded seed.
+Only benign inputs are benchmarked. Every executable performs the same number of internal operations and must produce the exact expected checksum and operation count. A volatile per-operation counter inside the non-inlined operation prevents the compiler from hoisting a pure call out of the repetition loop. Counter and checksum work are part of the measured workload, so results are not isolated strcpy costs. Each binary gets one warm-up. The controller shuffles measured runs with a recorded seed.
 
 Record all samples, median wall time, median absolute deviation, and maximum observed peak resident memory. Runtime overhead is 100 * (profile_median - baseline_median) / baseline_median for the matching source variant and workload. RSS change uses the same matched baseline.
 

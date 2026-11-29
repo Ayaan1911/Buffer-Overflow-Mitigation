@@ -14,7 +14,10 @@
 #define LAB_NOINLINE
 #endif
 
+/* Observable per-call work prevents loop-invariant call hoisting at O2. */
+static volatile uint64_t lab_operations = 0;
 static void lab_validate(const char *input) {
+    ++lab_operations;
 #ifdef LAB_FIXED
     if (strlen(input) >= LAB_CAPACITY) {
         fputs("INPUT_REJECTED: capacity is 31 characters plus NUL\n", stderr);
@@ -56,7 +59,7 @@ int main(int argc, char **argv) { \
     unsigned long count = lab_iterations(argc, argv); \
     uint64_t total = 0; \
     for (unsigned long i = 0; i < count; ++i) total += PROCESS(argv[1]); \
-    printf("OK checksum=%" PRIu64 "\n", total); \
+    printf("OK checksum=%" PRIu64 " operations=%" PRIu64 "\n", total, lab_operations); \
     return 0; \
 }
 #endif
