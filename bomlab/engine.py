@@ -269,7 +269,7 @@ def security_tests(manifest, trials=3):
                   if entry["case"] != "intra_object" or name == "overflow_40"]
         for name, value, valid in tests:
             for trial in range(1 if valid else trials):
-                result = run_child([entry["path"], value])
+                result = run_child([entry["path"], value], timeout=2)
                 rows.append({
                     **{k: entry[k] for k in ("case", "variant", "profile")},
                     "input": name, "input_length": len(value), "valid_input": valid,

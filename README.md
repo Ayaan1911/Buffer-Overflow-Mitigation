@@ -67,7 +67,7 @@ Keep the project, VM disk, downloads, and experiment outputs on D:. See [D-drive
 
 ## GitHub evidence
 
-Open the repository's Actions tab, select a completed Evaluate mitigation lab run, and download mitigation-evidence-gcc and mitigation-evidence-clang. Unzip each artifact and open its report.html. Artifacts are retained for 14 days; rerun the workflow by pushing a relevant change or run locally to preserve new evidence.
+Open the repository's Actions tab, select a completed Evaluate mitigation lab run, and download mitigation-evidence-gcc and mitigation-evidence-clang. Unzip each artifact and open its report.html. Artifacts are retained for 14 days; rerun the workflow by updating the pull request or pushing to main or run locally to preserve new evidence.
 
 The CI includes no repository secrets, has read-only contents permission, and does not retain Git credentials in the checkout. Tests run as an unprivileged account, with bounded execution and core dumps disabled. This harness is not a general-purpose sandbox for arbitrary untrusted programs.
 

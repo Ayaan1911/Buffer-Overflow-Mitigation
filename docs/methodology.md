@@ -35,7 +35,7 @@ The runner saves stdout, stderr, exit status, timeout status, case, profile, var
 
 Diagnostic text is evidence for a reported violation; under combined defenses, the first observed report does not establish that other layers would have failed. NX/RELRO properties have no matching execution/GOT attack goal in this initial release. The layout probe measures address variation, not exploit resistance.
 
-Valid inputs run once per binary; oversized inputs repeat three times by default. Report counts are observations, not distinct vulnerability counts. Do not collapse repeated observations into a universal protection percentage.
+Behavioral trials have a two-second wall-time limit. Valid inputs run once per binary; oversized inputs repeat three times by default. Report counts are observations, not distinct vulnerability counts. Do not collapse repeated observations into a universal protection percentage.
 
 ## Performance
 
