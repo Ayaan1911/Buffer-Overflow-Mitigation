@@ -17,9 +17,9 @@ Open a normal PowerShell terminal with access to D:. These commands create a new
     Set-Location D:\Projects
     git clone https://github.com/Ayaan1911/Buffer-Overflow-Mitigation.git
     Set-Location .\Buffer-Overflow-Mitigation
-    git switch feat/mitigation-lab-core
+    git switch main
 
-After the development branch is merged, use main instead. Open this D: folder as the Codex workspace so future local edits target the intended drive.
+Open this D: folder as the Codex workspace so future local edits target the intended drive.
 
 ## Linux
 
@@ -34,7 +34,7 @@ The package installation needs administrator rights inside the guest. All lab bu
 
     git clone https://github.com/Ayaan1911/Buffer-Overflow-Mitigation.git
     cd Buffer-Overflow-Mitigation
-    git switch feat/mitigation-lab-core
+    git switch main
     python3 -m bomlab doctor --cc gcc
     python3 -m unittest discover -s tests -v
     python3 -m bomlab evaluate --cc gcc
