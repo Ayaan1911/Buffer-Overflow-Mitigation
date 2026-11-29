@@ -365,7 +365,8 @@ def validation_errors(manifest, rows):
     errors = []
     for entry in manifest["entries"]:
         if entry["status"] != "built":
-            errors.append(f"Build {entry['case']}/{entry['variant']}/{entry['profile']}: {entry['status']}")
+            errors.append(f"Build {entry['case']}/{entry['variant']}/{entry['profile']}: "
+                          f"{entry['status']}: {entry.get('verification_errors', entry.get('reason'))}")
     for row in rows:
         if row.get("valid_input") and row["classification"] != "normal":
             errors.append(f"Valid input failed: {row['case']}/{row['variant']}/{row['profile']}/{row['input']}")

@@ -27,6 +27,29 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Compile and evaluate actual binaries
         run: python3 -m bomlab evaluate --cc ${{ matrix.cc }}
+      - name: Summarize recorded evidence
+        if: always()
+        env:
+          LAB_CC: ${{ matrix.cc }}
+        run: |
+          python3 - <<'PY'
+          import collections, json, os
+          from pathlib import Path
+          folder = Path("results") / os.environ["LAB_CC"]
+          if (folder / "manifest.json").exists():
+              manifest = json.loads((folder / "manifest.json").read_text())
+              print("BUILD STATUS:", dict(collections.Counter(e["status"] for e in manifest["entries"])))
+              for e in manifest["entries"]:
+                  if e["status"] != "built":
+                      print(json.dumps(e, indent=2))
+          if (folder / "results.json").exists():
+              data = json.loads((folder / "results.json").read_text())
+              counts = collections.Counter((r["profile"], r["classification"]) for r in data["security"])
+              print("OUTCOMES:", json.dumps([dict(profile=p, outcome=c, observations=n)
+                                             for (p,c), n in sorted(counts.items())], indent=2))
+              print("BENCHMARK ROWS:", len(data["benchmarks"]["rows"]))
+              print("VALIDATION:", data["validation_errors"])
+          PY
       - name: Upload reports and evidence
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
