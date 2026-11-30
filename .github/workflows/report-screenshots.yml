@@ -1,0 +1,36 @@
+name: Capture report screenshots
+on:
+  push:
+    branches: [report/screenshots-20261130]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Download recorded GCC evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: mitigation-evidence-gcc
+          run-id: 46308403881
+          github-token: ${{ github.token }}
+          path: evidence
+      - name: Install isolated browser dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/report-browser" --no-save --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/report-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Capture and verify actual demo screens
+        env:
+          NODE_PATH: ${{ runner.temp }}/report-browser/node_modules
+        run: node scripts/capture-report.cjs
+      - name: Upload report screenshots
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: report-screenshots
+          path: report-screenshots/
+          retention-days: 14
